@@ -101,10 +101,10 @@ export default function Abertura({ products }: { products: Product[] }) {
   return (
     <section
       aria-label="Peça em destaque"
-      className="grid bg-fundo text-texto lg:h-[calc(100svh-4rem)] lg:min-h-[600px] lg:grid-cols-2"
+      className="flex min-h-[calc(100svh-4rem)] flex-col bg-fundo text-texto lg:grid lg:h-[calc(100svh-4rem)] lg:min-h-[600px] lg:grid-cols-2"
     >
       <div
-        className="relative h-[58svh] min-h-[340px] [touch-action:pan-y_pinch-zoom] overflow-hidden lg:order-2 lg:h-auto"
+        className="relative min-h-[240px] flex-1 [touch-action:pan-y_pinch-zoom] overflow-hidden lg:order-2 lg:h-auto"
         onTouchStart={(e) => {
           // Com dois dedos é pinça (zoom), não troca de peça.
           const t = e.touches[0];
@@ -173,8 +173,8 @@ export default function Abertura({ products }: { products: Product[] }) {
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col justify-between gap-7 px-5 pb-10 pt-6 lg:px-10 lg:pb-8 lg:pt-10">
-        <div className="lg:my-auto">
+      <div className="flex min-w-0 flex-col justify-between gap-2 px-5 pb-2 pt-4 lg:gap-7 lg:px-10 lg:pb-8 lg:pt-10">
+        <div className="relative lg:my-auto">
           <h1
             aria-live="polite"
             className="nome-peca text-[min(13.6vw,6rem)] lg:text-[min(6.5vw,8.5rem)]"
@@ -183,13 +183,22 @@ export default function Abertura({ products }: { products: Product[] }) {
             <br />
             {resto.join(" ")}
           </h1>
-          <p className="mt-5 min-h-[3.25rem] max-w-[36ch] text-lg leading-snug">
+          <p className="mt-3 hidden min-h-[3.25rem] max-w-[36ch] text-lg leading-snug lg:mt-5 lg:block [@media(min-height:740px)]:block">
             {peca.description}
           </p>
-          <p className="mb-4 mt-4 text-2xl font-semibold">
+          <p
+            data-preco
+            className="absolute right-0 top-0 mb-4 text-xl font-semibold lg:static lg:mt-4 lg:text-2xl"
+          >
             {formatPrice(peca.price)}
           </p>
-          <PedidoPeca product={peca} tamanho={tamanho} onTamanho={setTamanho} />
+          <div className="mt-4 lg:mt-0">
+            <PedidoPeca
+              product={peca}
+              tamanho={tamanho}
+              onTamanho={setTamanho}
+            />
+          </div>
         </div>
         <div
           ref={miniaturas}
@@ -205,7 +214,7 @@ export default function Abertura({ products }: { products: Product[] }) {
               aria-label={p.nomeCurto}
               aria-pressed={i === alvo}
               onClick={() => irPara(i)}
-              className={`relative h-20 w-16 shrink-0 overflow-hidden rounded ${
+              className={`relative h-14 w-12 shrink-0 lg:h-20 lg:w-16 overflow-hidden rounded ${
                 i === alvo
                   ? "ring-[3px] ring-texto"
                   : "opacity-70 hover:opacity-100"
