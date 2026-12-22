@@ -1,3 +1,106 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Registradas como cor para o navegador conseguir animar a troca. */
+@property --fundo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4b2d23;
+}
+@property --texto {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f6e9df;
+}
+
+:root {
+  --fundo: #4b2d23;
+  --texto: #f6e9df;
+  transition: --fundo 0.6s ease, --texto 0.6s ease;
+}
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+:focus-visible {
+  outline: 3px solid var(--texto);
+  outline-offset: 3px;
+}
+
+.nome-peca {
+  font-weight: 700;
+  font-stretch: 125%;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+/* Coleções: cada foto com as prévias logo depois; no computador, em pares. */
+.cena-grade {
+  display: grid;
+  gap: 0.75rem;
+  padding: 3.5rem 0.75rem 0.75rem;
+}
+.cena-grade > [data-colecao="masculina"] {
+  margin-top: 2.75rem;
+}
+@media (min-width: 1024px) {
+  .cena-grade {
+    /* Lado dos dois quadrados: o maior que cabe na largura e na altura. */
+    --lado: min(50vw - 3rem, max(100svh - 14.5rem, 22rem));
+    grid-template-columns: repeat(2, var(--lado));
+    align-items: end;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.5rem 0;
+  }
+  .cena-grade > [data-colecao="masculina"] {
+    grid-area: 2 / 2;
+    margin-top: 0;
+  }
+  .cena-grade > [data-previas="masculina"] {
+    grid-area: 2 / 1;
+  }
+}
+/* A cena fica presa enquanto a rolagem a conduz: as fotos cobrem as prévias
+   da outra coleção até saírem. A mesma condição está em Colecoes.tsx. */
+@media (min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .cena-presa {
+    height: calc(100svh + 320vh);
+  }
+  .cena-presa .cena-palco {
+    position: sticky;
+    top: 4rem;
+    height: calc(100svh - 4rem);
+    overflow: hidden;
+    display: grid;
+    align-items: center;
+  }
+  .cena-presa .cena-grade > [data-colecao="feminina"],
+  .cena-presa .cena-grade > [data-previas="masculina"] {
+    grid-area: 1 / 1;
+  }
+  .cena-presa .cena-grade > [data-colecao="masculina"],
+  .cena-presa .cena-grade > [data-previas="feminina"] {
+    grid-area: 1 / 2;
+  }
+  .cena-presa .cena-grade > [data-colecao] {
+    z-index: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

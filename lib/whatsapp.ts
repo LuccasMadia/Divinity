@@ -1,9 +1,8 @@
-// Número de WhatsApp placeholder — substituir pelo número real da loja
-// antes de publicar. Único lugar do código onde esse número aparece.
-export const STORE_WHATSAPP_NUMBER = "5511999999999";
+// Site demonstrativo: o pedido de teste cai no WhatsApp do autor, o mesmo
+// número publicado em luccasmadia.com.br. Único lugar onde ele aparece.
+export const WHATSAPP_NUMBER = "5567998746300";
 
 export function buildWhatsAppUrl(productName: string, size: string): string {
-  const message = `Olá! Tenho interesse na ${productName}, tamanho ${size}.`;
-  const encodedMessage = encodeURIComponent(message);
-  return `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodedMessage}`;
+  const message = `Olá! Estou vendo o site demonstrativo Divinity e testei o pedido: ${productName}, tamanho ${size}.`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }

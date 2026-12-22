@@ -1,23 +1,17 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Inter } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 
-const playfair = Playfair_Display({
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-playfair",
-  weight: ["500", "600", "700"],
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["400", "500", "600"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 export const metadata: Metadata = {
-  title: "Divinity | Vestindo Identidade e Propósito",
+  title: "Divinity | Camisetas over",
   description:
-    "Moda cristã modesta com conceito over. Camisetas, shorts, saias e tops feitos pra vestir sua identidade e propósito.",
+    "Oito camisetas de modelagem ampla, cada uma com a sua cor. Projeto demonstrativo feito por Luccas Madia.",
 };
 
 export default function RootLayout({
@@ -27,9 +21,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body
-        className={`${playfair.variable} ${inter.variable} font-sans bg-cream text-ink antialiased`}
-      >
+      <body className={`${archivo.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>
