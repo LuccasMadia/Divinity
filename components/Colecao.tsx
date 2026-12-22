@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import Link from "next/link";
+import LinkPeca from "./LinkPeca";
 import { formatPrice, type Product } from "@/data/products";
 
 export default function Colecao({ products }: { products: Product[] }) {
@@ -18,8 +18,8 @@ export default function Colecao({ products }: { products: Product[] }) {
             key={p.slug}
             style={{ "--fundo": p.cor, "--texto": p.corTexto } as CSSProperties}
           >
-            <Link
-              href={`/produto/${p.slug}`}
+            <LinkPeca
+              product={p}
               className="group block h-full overflow-hidden rounded bg-fundo text-texto"
             >
               <div className="relative aspect-[3/4] overflow-hidden">
@@ -36,7 +36,7 @@ export default function Colecao({ products }: { products: Product[] }) {
                 <h3 className="font-semibold lg:text-lg">{p.nomeCurto}</h3>
                 <p>{formatPrice(p.price)}</p>
               </div>
-            </Link>
+            </LinkPeca>
           </li>
         ))}
       </ul>

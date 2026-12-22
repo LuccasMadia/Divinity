@@ -1,60 +1,107 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import Header from "@/components/Header";
+import type { CSSProperties } from "react";
 import Footer from "@/components/Footer";
-import ProductGallery from "@/components/ProductGallery";
-import ProductPurchasePanel from "@/components/ProductPurchasePanel";
-import Reveal from "@/components/Reveal";
-import { getProductBySlug, products } from "@/data/products";
+import Header from "@/components/Header";
+import LinkPeca from "@/components/LinkPeca";
+import PainelPeca from "@/components/PainelPeca";
+import TabelaMedidas from "@/components/TabelaMedidas";
+import {
+  formatPrice,
+  getProductBySlug,
+  getVizinhos,
+  products,
+} from "@/data/products";
+
+type Props = { params: { slug: string } };
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }));
 }
 
-export default function ProductPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export function generateMetadata({ params }: Props): Metadata {
   const product = getProductBySlug(params.slug);
+  if (!product) return {};
+  return {
+    title: `${product.name} | Divinity`,
+    description: product.description,
+  };
+}
 
-  if (!product) {
-    notFound();
-  }
+export default function ProductPage({ params }: Props) {
+  const product = getProductBySlug(params.slug);
+  if (!product) notFound();
+
+  const { anterior, proxima } = getVizinhos(product.slug);
+  const [primeira, ...resto] = product.nomeCurto.split(" ");
 
   return (
-    <>
+    <div
+      style={
+        { "--fundo": product.cor, "--texto": product.corTexto } as CSSProperties
+      }
+      className="bg-fundo text-texto"
+    >
       <Header />
-      <main className="mx-auto max-w-6xl px-6 py-16">
-        <div className="grid gap-12 lg:grid-cols-2">
-          <Reveal>
-            <ProductGallery
-              images={product.images}
-              productName={product.name}
+      <main>
+        <div className="grid lg:grid-cols-2">
+          <div className="relative aspect-[4/5] lg:sticky lg:top-16 lg:aspect-auto lg:h-[calc(100svh-4rem)] lg:min-h-[600px]">
+            <Image
+              src={product.imagem}
+              alt={product.alt}
+              fill
+              priority
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              style={{ objectPosition: product.foco }}
+              className="object-cover"
             />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div>
-              <p className="text-sm uppercase tracking-widest text-goldtext">
-                {product.category}
-              </p>
-              <h1 className="mt-2 font-serif text-3xl text-ink sm:text-4xl">
-                {product.name}
-              </h1>
-              <p className="mt-4 text-2xl text-warmgray">
-                {product.price.toLocaleString("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                })}
-              </p>
-              <p className="mt-6 leading-relaxed text-warmgray">
-                {product.description}
-              </p>
-              <ProductPurchasePanel product={product} />
+          </div>
+          <div className="min-w-0 px-5 pb-16 pt-8 lg:px-16 lg:pt-20">
+            <h1 className="nome-peca text-[min(13.6vw,6rem)] lg:text-[min(5.8vw,7.5rem)]">
+              {primeira}
+              <br />
+              {resto.join(" ")}
+            </h1>
+            <p className="mt-6 max-w-[36ch] text-xl leading-snug">
+              {product.description}
+            </p>
+            <p className="mb-5 mt-6 text-2xl font-semibold">
+              {formatPrice(product.price)}
+            </p>
+            <PainelPeca key={product.slug} product={product} />
+            <div className="mt-16">
+              <TabelaMedidas />
             </div>
-          </Reveal>
+          </div>
         </div>
+        <nav aria-label="Outras peças" className="grid grid-cols-2">
+          {[
+            { peca: anterior, rotulo: "← Anterior" },
+            { peca: proxima, rotulo: "Próxima →" },
+          ].map(({ peca, rotulo }) => (
+            <div
+              key={rotulo}
+              style={
+                { "--fundo": peca.cor, "--texto": peca.corTexto } as CSSProperties
+              }
+            >
+              <LinkPeca
+                product={peca}
+                className="group block h-full bg-fundo px-5 py-10 text-texto lg:px-10 lg:py-16"
+              >
+                <span className="block">{rotulo}</span>
+                <span className="nome-peca mt-3 block text-[min(6vw,3.5rem)] underline-offset-8 group-hover:underline">
+                  {peca.nomeCurto}
+                </span>
+              </LinkPeca>
+            </div>
+          ))}
+        </nav>
       </main>
       <Footer />
-    </>
+    </div>
   );
 }
