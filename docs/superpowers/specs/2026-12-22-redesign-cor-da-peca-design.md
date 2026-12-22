@@ -75,7 +75,7 @@ Mesma linguagem: a página abre na cor da peça. Uma foto grande, nome, preço, 
 
 ## Movimento
 
-- Troca de peça: cor em cerca de 0,6 s, foto nova entra com leve aproximação.
+- Troca de peça (pedido do Lucca): o lado da cor avança sobre a foto até cobri-la, a peça e a cor trocam nesse intervalo, e ele recua. Cerca de 1,1 s. No celular, a cor sobe e desce.
 - Da coleção para a página da peça: a cor da peça toma a tela.
 - Trocas rápidas não podem empilhar animações: vale sempre a última escolha.
 - Com "reduzir movimento" ligado no aparelho, tudo troca na hora.
@@ -99,7 +99,7 @@ As descrições das peças serão reescritas para combinar com o que aparece na 
 
 ## Técnica
 
-- Continua Next.js 14, Tailwind e GSAP, com produtos em `data/products.ts`. Cada produto ganha `cor`, `corTexto` e o texto alternativo das fotos.
+- Continua Next.js 14 e Tailwind, com animações em CSS (o GSAP saiu por ficar sem uso) e produtos em `data/products.ts`. Cada produto ganha `cor`, `corTexto` e o texto alternativo das fotos.
 - As cores viram variáveis CSS (`--fundo`, `--texto`).
 - Imagens passam a usar a otimização do Next (hoje está desligada).
 - Trabalho na branch `redesign-cor-da-peca`; o site no ar só muda depois do ok do Lucca.
