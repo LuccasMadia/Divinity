@@ -19,7 +19,7 @@ export default function LinkCor({
   cor: string;
   className?: string;
   children: React.ReactNode;
-  "data-capa"?: boolean;
+  "data-capa"?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
