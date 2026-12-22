@@ -3,25 +3,25 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import type { Product } from "@/data/products";
 
 const DURACAO = 450;
 // Se a rota não abrir (rede caiu, por exemplo), devolve a tela à pessoa.
 const LIMITE = 5000;
 
-export default function LinkPeca({
-  product,
+export default function LinkCor({
+  href,
+  cor,
   className,
   children,
 }: {
-  product: Product;
+  href: string;
+  cor: string;
   className?: string;
   children: React.ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const desfazer = useRef<(() => void) | null>(null);
-  const href = `/produto/${product.slug}`;
 
   // A limpeza roda quando a rota muda ou o link sai da tela.
   useEffect(() => {
@@ -47,7 +47,7 @@ export default function LinkPeca({
     const recorte = `inset(${Math.max(r.top, 0)}px ${Math.max(innerWidth - r.right, 0)}px ${Math.max(innerHeight - r.bottom, 0)}px ${Math.max(r.left, 0)}px)`;
     const div = document.createElement("div");
     div.dataset.camadaCor = "";
-    div.style.cssText = `position:fixed;inset:0;z-index:50;background:${product.cor}`;
+    div.style.cssText = `position:fixed;inset:0;z-index:50;background:${cor}`;
     document.body.append(div);
     const animacao = div.animate(
       [{ clipPath: recorte }, { clipPath: "inset(0)" }],

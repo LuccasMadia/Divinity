@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import LinkPeca from "@/components/LinkPeca";
+import LinkCor from "@/components/LinkCor";
 import PainelPeca from "@/components/PainelPeca";
 import TabelaMedidas from "@/components/TabelaMedidas";
 import {
+  colecoes,
   formatPrice,
   getProductBySlug,
   getVizinhos,
@@ -36,6 +38,7 @@ export default function ProductPage({ params }: Props) {
   if (!product) notFound();
 
   const { anterior, proxima } = getVizinhos(product.slug);
+  const colecao = colecoes.find((c) => c.slug === product.colecao);
   const [primeira, ...resto] = product.nomeCurto.split(" ");
 
   return (
@@ -59,7 +62,15 @@ export default function ProductPage({ params }: Props) {
               className="object-cover"
             />
           </div>
-          <div className="min-w-0 px-5 pb-16 pt-8 lg:px-16 lg:pt-20">
+          <div className="min-w-0 px-5 pb-16 pt-5 lg:px-16 lg:pt-14">
+            {colecao && (
+              <Link
+                href={`/colecao/${colecao.slug}`}
+                className="mb-5 inline-block py-2 font-semibold underline underline-offset-4"
+              >
+                Coleção {colecao.nome}
+              </Link>
+            )}
             <h1 className="nome-peca text-[min(13.6vw,6rem)] lg:text-[min(5.8vw,7.5rem)]">
               {primeira}
               <br />
@@ -88,15 +99,16 @@ export default function ProductPage({ params }: Props) {
                 { "--fundo": peca.cor, "--texto": peca.corTexto } as CSSProperties
               }
             >
-              <LinkPeca
-                product={peca}
+              <LinkCor
+                href={`/produto/${peca.slug}`}
+                cor={peca.cor}
                 className="group block h-full bg-fundo focus-visible:-outline-offset-8 px-5 py-10 text-texto lg:px-10 lg:py-16"
               >
                 <span className="block">{rotulo}</span>
                 <span className="nome-peca mt-3 block text-[min(6vw,3.5rem)] underline-offset-8 group-hover:underline">
                   {peca.nomeCurto}
                 </span>
-              </LinkPeca>
+              </LinkCor>
             </div>
           ))}
         </nav>

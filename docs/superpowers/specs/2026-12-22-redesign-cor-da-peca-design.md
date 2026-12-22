@@ -58,6 +58,8 @@ A tabela é **(minha escolha)**. Três camisetas são pretas e duas marrons, por
 
 ## Página inicial
 
+> **Mudança pedida pelo Lucca (2026-12-22):** as peças se dividem em duas coleções de 4, Feminina e Masculina (nomes escolhidos por quem escreveu). A abertura mostra só 4 peças, duas de cada. No lugar da grade de 8 entram duas fotos quadradas, uma por coleção, que levam a `/colecao/feminina` e `/colecao/masculina`. Anterior e próxima, na página da peça, ficam dentro da coleção. Onde o texto abaixo disser o contrário, vale esta nota.
+
 1. **Abertura.** Ocupa a tela. No computador, metade cor (nome, frase curta, preço, tamanhos, botão de WhatsApp, miniaturas) e metade foto. No celular, foto em cima e o resto embaixo.
    - Começa na Over Fé. Troca por miniatura, setas do teclado ou deslizando o dedo. Não troca sozinha **(minha escolha)**.
    - As 8 peças aparecem nas miniaturas; no celular a fileira rola para o lado.

@@ -1,5 +1,8 @@
+export type SlugColecao = "feminina" | "masculina";
+
 export interface Product {
   slug: string;
+  colecao: SlugColecao;
   name: string;
   nomeCurto: string;
   price: number;
@@ -22,6 +25,7 @@ const tamanhos = ["P", "M", "G", "GG"];
 export const products: Product[] = [
   {
     slug: "camiseta-over-fe",
+    colecao: "feminina",
     name: "Camiseta Over Fé",
     nomeCurto: "Over Fé",
     price: 129.9,
@@ -35,6 +39,7 @@ export const products: Product[] = [
   },
   {
     slug: "camiseta-over-esperanca",
+    colecao: "masculina",
     name: "Camiseta Over Esperança",
     nomeCurto: "Over Esperança",
     price: 129.9,
@@ -48,6 +53,7 @@ export const products: Product[] = [
   },
   {
     slug: "camiseta-over-luz",
+    colecao: "feminina",
     name: "Camiseta Over Luz",
     nomeCurto: "Over Luz",
     price: 129.9,
@@ -61,6 +67,7 @@ export const products: Product[] = [
   },
   {
     slug: "camiseta-over-paz",
+    colecao: "masculina",
     name: "Camiseta Over Paz",
     nomeCurto: "Over Paz",
     price: 134.9,
@@ -74,6 +81,7 @@ export const products: Product[] = [
   },
   {
     slug: "camiseta-over-graca",
+    colecao: "masculina",
     name: "Camiseta Over Graça",
     nomeCurto: "Over Graça",
     price: 139.9,
@@ -87,6 +95,7 @@ export const products: Product[] = [
   },
   {
     slug: "camiseta-over-refugio",
+    colecao: "feminina",
     name: "Camiseta Over Refúgio",
     nomeCurto: "Over Refúgio",
     price: 134.9,
@@ -100,6 +109,7 @@ export const products: Product[] = [
   },
   {
     slug: "camiseta-over-bencao",
+    colecao: "masculina",
     name: "Camiseta Over Bênção",
     nomeCurto: "Over Bênção",
     price: 139.9,
@@ -113,6 +123,7 @@ export const products: Product[] = [
   },
   {
     slug: "camiseta-over-vida",
+    colecao: "feminina",
     name: "Camiseta Over Vida",
     nomeCurto: "Over Vida",
     price: 129.9,
@@ -130,13 +141,44 @@ export function getProductBySlug(slug: string): Product | undefined {
   return products.find((product) => product.slug === slug);
 }
 
-/** Peças antes e depois da atual; a lista dá a volta. */
+function peca(slug: string): Product {
+  const product = getProductBySlug(slug);
+  if (!product) throw new Error(`Peça inexistente: ${slug}`);
+  return product;
+}
+
+export interface Colecao {
+  slug: SlugColecao;
+  nome: string;
+  /** Peça que dá a foto e a cor da coleção. */
+  capa: Product;
+}
+
+export const colecoes: Colecao[] = [
+  { slug: "feminina", nome: "Feminina", capa: peca("camiseta-over-refugio") },
+  { slug: "masculina", nome: "Masculina", capa: peca("camiseta-over-graca") },
+];
+
+export function getPecasDaColecao(slug: string): Product[] {
+  return products.filter((product) => product.colecao === slug);
+}
+
+/** Peças da abertura: duas de cada coleção, alternadas. */
+export const destaques: Product[] = [
+  peca("camiseta-over-fe"),
+  peca("camiseta-over-esperanca"),
+  peca("camiseta-over-luz"),
+  peca("camiseta-over-paz"),
+];
+
+/** Peças antes e depois da atual, dentro da coleção; a lista dá a volta. */
 export function getVizinhos(slug: string): { anterior: Product; proxima: Product } {
-  const i = products.findIndex((product) => product.slug === slug);
-  const total = products.length;
+  const pecas = getPecasDaColecao(peca(slug).colecao);
+  const i = pecas.findIndex((product) => product.slug === slug);
+  const total = pecas.length;
   return {
-    anterior: products[(i - 1 + total) % total],
-    proxima: products[(i + 1) % total],
+    anterior: pecas[(i - 1 + total) % total],
+    proxima: pecas[(i + 1) % total],
   };
 }
 
