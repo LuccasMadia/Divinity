@@ -163,6 +163,19 @@ export function getPecasDaColecao(slug: string): Product[] {
   return products.filter((product) => product.colecao === slug);
 }
 
+/**
+ * Peças ao lado da foto da coleção. A que já é capa vira só um quadrado da
+ * sua cor, para a mesma foto não aparecer duas vezes.
+ */
+export function getVitrine(
+  colecao: Colecao
+): { peca: Product; comFoto: boolean }[] {
+  return getPecasDaColecao(colecao.slug).map((product) => ({
+    peca: product,
+    comFoto: product.slug !== colecao.capa.slug,
+  }));
+}
+
 /** Peças da abertura: duas de cada coleção, alternadas. */
 export const destaques: Product[] = [
   peca("camiseta-over-fe"),

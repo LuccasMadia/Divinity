@@ -58,7 +58,7 @@ A tabela é **(minha escolha)**. Três camisetas são pretas e duas marrons, por
 
 ## Página inicial
 
-> **Mudança pedida pelo Lucca (2026-12-22):** as peças se dividem em duas coleções de 4, Feminina e Masculina (nomes escolhidos por quem escreveu). A abertura mostra só 4 peças, duas de cada. No lugar da grade de 8 entram duas fotos quadradas, uma por coleção, que levam a `/colecao/feminina` e `/colecao/masculina`. Anterior e próxima, na página da peça, ficam dentro da coleção. Onde o texto abaixo disser o contrário, vale esta nota.
+> **Mudança pedida pelo Lucca (2026-12-22):** as peças se dividem em duas coleções de 4, Feminina e Masculina (nomes escolhidos por quem escreveu). A abertura mostra só 4 peças, duas de cada. No lugar da grade de 8 entram duas fotos quadradas, uma por coleção, que levam a `/colecao/feminina` e `/colecao/masculina`. Anterior e próxima, na página da peça, ficam dentro da coleção. Ao rolar, a foto da coleção fica presa à esquerda e 4 produtos surgem à direita, um a um (GSAP ScrollTrigger, carregado só para isso); no celular surgem embaixo da foto. O produto que já é capa aparece como quadrado colorido. Onde o texto abaixo disser o contrário, vale esta nota.
 
 1. **Abertura.** Ocupa a tela. No computador, metade cor (nome, frase curta, preço, tamanhos, botão de WhatsApp, miniaturas) e metade foto. No celular, foto em cima e o resto embaixo.
    - Começa na Over Fé. Troca por miniatura, setas do teclado ou deslizando o dedo. Não troca sozinha **(minha escolha)**.
@@ -101,7 +101,7 @@ As descrições das peças serão reescritas para combinar com o que aparece na 
 
 ## Técnica
 
-- Continua Next.js 14 e Tailwind, com animações em CSS (o GSAP saiu por ficar sem uso) e produtos em `data/products.ts`. Cada produto ganha `cor`, `corTexto` e o texto alternativo das fotos.
+- Continua Next.js 14 e Tailwind, com animações em CSS e GSAP ScrollTrigger só na vitrine das coleções e produtos em `data/products.ts`. Cada produto ganha `cor`, `corTexto` e o texto alternativo das fotos.
 - As cores viram variáveis CSS (`--fundo`, `--texto`).
 - Imagens passam a usar a otimização do Next (hoje está desligada).
 - Trabalho na branch `redesign-cor-da-peca`; o site no ar só muda depois do ok do Lucca.

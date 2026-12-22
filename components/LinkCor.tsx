@@ -13,11 +13,13 @@ export default function LinkCor({
   cor,
   className,
   children,
+  ...resto
 }: {
   href: string;
   cor: string;
   className?: string;
   children: React.ReactNode;
+  "data-capa"?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -64,7 +66,7 @@ export default function LinkCor({
   }
 
   return (
-    <Link href={href} onClick={aoClicar} className={className}>
+    <Link href={href} onClick={aoClicar} className={className} {...resto}>
       {children}
     </Link>
   );

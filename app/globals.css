@@ -37,6 +37,34 @@ body {
   letter-spacing: -0.035em;
 }
 
+/* Vitrine da coleção: foto e produtos lado a lado no computador. */
+.vitrine-conteudo {
+  padding: 3.5rem 0.75rem 0.75rem;
+}
+@media (min-width: 1024px) {
+  .vitrine-conteudo {
+    /* Lado dos dois quadrados: o maior que cabe na largura e na altura. */
+    --lado: min(50vw - 3rem, max(100svh - 14.5rem, 22rem));
+    width: calc(2 * var(--lado) + 1rem);
+    margin: 0 auto;
+    padding: 1.5rem 0;
+  }
+}
+/* A cena fica presa enquanto a rolagem revela os produtos. A mesma condição
+   está em components/VitrineColecao.tsx. */
+@media (min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .vitrine {
+    height: calc(100svh + 150vh);
+  }
+  .vitrine-palco {
+    position: sticky;
+    top: 4rem;
+    height: calc(100svh - 4rem);
+    display: flex;
+    align-items: center;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

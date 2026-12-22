@@ -5,6 +5,7 @@ import {
   colecoes,
   destaques,
   getPecasDaColecao,
+  getVitrine,
   getVizinhos,
   products,
 } from "../data/products.ts";
@@ -45,6 +46,15 @@ test("são duas coleções com 4 peças cada, sem repetir", () => {
 
 test("a capa de cada coleção é uma peça dela", () => {
   for (const c of colecoes) assert.equal(c.capa.colecao, c.slug);
+});
+
+test("a vitrine tem 4 peças e não repete a foto da capa", () => {
+  for (const c of colecoes) {
+    const itens = getVitrine(c);
+    assert.equal(itens.length, 4);
+    const semFoto = itens.filter((i) => !i.comFoto);
+    assert.deepEqual(semFoto.map((i) => i.peca.slug), [c.capa.slug]);
+  }
 });
 
 test("a abertura mostra 4 peças, duas de cada coleção, com a Over Fé primeiro", () => {
