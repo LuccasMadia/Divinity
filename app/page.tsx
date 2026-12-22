@@ -1,20 +1,14 @@
-import Header from "@/components/Header";
-import Hero from "@/components/Hero";
-import AboutSection from "@/components/AboutSection";
-import CatalogSection from "@/components/CatalogSection";
-import ValuesSection from "@/components/ValuesSection";
+import Abertura from "@/components/Abertura";
 import Footer from "@/components/Footer";
-import { products, getCategories } from "@/data/products";
+import Header from "@/components/Header";
+import { products } from "@/data/products";
 
 export default function Home() {
   return (
     <>
       <Header />
       <main>
-        <Hero />
-        <AboutSection />
-        <CatalogSection products={products} categories={getCategories()} />
-        <ValuesSection />
+        <Abertura products={products} />
       </main>
       <Footer />
     </>
