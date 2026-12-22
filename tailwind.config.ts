@@ -5,19 +5,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cream: "#F5F0E8",
-        ink: "#2A2320",
-        gold: "#C9A961",
-        // Dourado mais escuro para uso como cor de texto — o "gold" claro
-        // não atinge contraste AA (4.5:1) sobre o fundo creme quando usado
-        // como texto; use "gold" só em fundos/bordas e "goldtext" em texto.
-        goldtext: "#806428",
-        terracotta: "#B5653F",
-        warmgray: "#6B6058",
+        // Cores da peça ativa (ver app/globals.css e data/products.ts).
+        fundo: "var(--fundo)",
+        texto: "var(--texto)",
       },
       fontFamily: {
-        serif: ["var(--font-playfair)", "serif"],
-        sans: ["var(--font-inter)", "sans-serif"],
+        sans: ["var(--font-archivo)", "sans-serif"],
       },
     },
   },
