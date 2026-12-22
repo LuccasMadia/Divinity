@@ -53,7 +53,7 @@ export const products: Product[] = [
     price: 129.9,
     imagem: "/images/camiseta-over-luz.webp",
     alt: "Mulher de cabelo escuro com camiseta preta de letras douradas, em fundo vermelho",
-    foco: "50% 20%",
+    foco: "50% 6%",
     description: "Preta com letras douradas no peito. A mais marcante da coleção.",
     sizes: tamanhos,
     cor: "#7d0c1f",

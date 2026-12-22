@@ -73,10 +73,15 @@ export default function Abertura({ products }: { products: Product[] }) {
       className="grid bg-fundo text-texto lg:h-[calc(100svh-4rem)] lg:min-h-[600px] lg:grid-cols-2"
     >
       <div
-        className="relative h-[58svh] min-h-[340px] touch-pan-y overflow-hidden lg:order-2 lg:h-auto"
+        className="relative h-[58svh] min-h-[340px] [touch-action:pan-y_pinch-zoom] overflow-hidden lg:order-2 lg:h-auto"
         onTouchStart={(e) => {
+          // Com dois dedos é pinça (zoom), não troca de peça.
           const t = e.touches[0];
-          toque.current = { x: t.clientX, y: t.clientY };
+          toque.current =
+            e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchCancel={() => {
+          toque.current = null;
         }}
         onTouchEnd={(e) => {
           if (!toque.current) return;
@@ -117,7 +122,7 @@ export default function Abertura({ products }: { products: Product[] }) {
             type="button"
             aria-label="Peça anterior"
             onClick={() => andar(-1)}
-            className="h-12 w-12 rounded bg-fundo text-xl text-texto"
+            className="h-12 w-12 rounded bg-fundo text-xl text-texto focus-visible:-outline-offset-[6px]"
           >
             ←
           </button>
@@ -125,7 +130,7 @@ export default function Abertura({ products }: { products: Product[] }) {
             type="button"
             aria-label="Próxima peça"
             onClick={() => andar(1)}
-            className="h-12 w-12 rounded bg-fundo text-xl text-texto"
+            className="h-12 w-12 rounded bg-fundo text-xl text-texto focus-visible:-outline-offset-[6px]"
           >
             →
           </button>

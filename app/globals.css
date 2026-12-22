@@ -26,7 +26,7 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--texto);
   outline-offset: 3px;
 }
 

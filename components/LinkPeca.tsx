@@ -20,14 +20,14 @@ export default function LinkPeca({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const camada = useRef<HTMLElement | null>(null);
+  const desfazer = useRef<(() => void) | null>(null);
   const href = `/produto/${product.slug}`;
 
   // A limpeza roda quando a rota muda ou o link sai da tela.
   useEffect(() => {
     const remover = () => {
-      camada.current?.remove();
-      camada.current = null;
+      desfazer.current?.();
+      desfazer.current = null;
     };
     window.addEventListener("pageshow", remover);
     return () => {
@@ -49,15 +49,18 @@ export default function LinkPeca({
     div.dataset.camadaCor = "";
     div.style.cssText = `position:fixed;inset:0;z-index:50;background:${product.cor}`;
     document.body.append(div);
-    camada.current = div;
-    setTimeout(() => div.remove(), LIMITE);
-    div
-      .animate([{ clipPath: recorte }, { clipPath: "inset(0)" }], {
-        duration: DURACAO,
-        easing: "cubic-bezier(0.7, 0, 0.2, 1)",
-      })
-      .finished.then(() => router.push(href))
-      .catch(() => {});
+    const animacao = div.animate(
+      [{ clipPath: recorte }, { clipPath: "inset(0)" }],
+      { duration: DURACAO, easing: "cubic-bezier(0.7, 0, 0.2, 1)" }
+    );
+    const limite = setTimeout(() => div.remove(), LIMITE);
+    desfazer.current = () => {
+      clearTimeout(limite);
+      animacao.cancel();
+      div.remove();
+    };
+    // Cancelar (a pessoa voltou no meio) rejeita a promessa e não navega.
+    animacao.finished.then(() => router.push(href)).catch(() => {});
   }
 
   return (

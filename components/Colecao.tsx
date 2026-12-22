@@ -20,7 +20,7 @@ export default function Colecao({ products }: { products: Product[] }) {
           >
             <LinkPeca
               product={p}
-              className="group block h-full overflow-hidden rounded bg-fundo text-texto"
+              className="group block h-full overflow-hidden rounded bg-fundo text-texto focus-visible:outline-[#1a1a1a]"
             >
               <div className="relative aspect-[3/4] overflow-hidden">
                 <Image

@@ -90,7 +90,7 @@ export default function ProductPage({ params }: Props) {
             >
               <LinkPeca
                 product={peca}
-                className="group block h-full bg-fundo px-5 py-10 text-texto lg:px-10 lg:py-16"
+                className="group block h-full bg-fundo focus-visible:-outline-offset-8 px-5 py-10 text-texto lg:px-10 lg:py-16"
               >
                 <span className="block">{rotulo}</span>
                 <span className="nome-peca mt-3 block text-[min(6vw,3.5rem)] underline-offset-8 group-hover:underline">
