@@ -11,58 +11,28 @@ import {
   type SlugColecao,
 } from "@/data/products";
 
-// Onde não há mouse, as prévias surgem com a rolagem. O caso com mouse está
-// em globals.css (.cena-grade).
-const SEM_MOUSE = ["(max-width: 1023.98px)", "(hover: none)", "(pointer: coarse)"]
-  .map((c) => `(prefers-reduced-motion: no-preference) and ${c}`)
-  .join(", ");
+// A mesma condição prende a cena no CSS (.cena, em globals.css).
+const PRESA =
+  "(min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)";
+const SOLTA =
+  "(prefers-reduced-motion: no-preference) and (max-width: 1023.98px), (prefers-reduced-motion: no-preference) and (max-height: 559.98px)";
 
-// Tempos em ms: intenção antes de abrir, tolerância antes de fechar e quanto a
-// foto leva para voltar (a mesma duração do CSS).
-const ABRIR = 120;
-const FECHAR = 250;
-const VOLTA = 700;
+type Momento = "juntas" | SlugColecao;
 
 const cores = (cor: string, corTexto: string) =>
   ({ "--fundo": cor, "--texto": corTexto }) as CSSProperties;
 
 /**
- * Com mouse: as duas coleções lado a lado; passar em uma faz a outra sair da
- * tela e abre as prévias no lugar dela. Sem mouse: prévias embaixo de cada foto.
+ * No computador, a rolagem conduz a cena: as duas coleções lado a lado; a
+ * masculina sai pela direita e abre as prévias da feminina; volta; a feminina
+ * sai pela esquerda e abre as prévias da masculina.
  */
 export default function Colecoes() {
   const cena = useRef<HTMLDivElement>(null);
-  const [aberta, setAberta] = useState<SlugColecao | null>(null);
-  const abertaAtual = useRef<SlugColecao | null>(null);
-  const fechadaEm = useRef(-VOLTA);
-  const relogio = useRef<ReturnType<typeof setTimeout>>();
-
-  function mudar(nova: SlugColecao | null) {
-    clearTimeout(relogio.current);
-    if (!nova && abertaAtual.current) fechadaEm.current = performance.now();
-    abertaAtual.current = nova;
-    setAberta(nova);
-  }
-
-  function aoEntrarNaFoto(slug: SlugColecao, e: React.PointerEvent) {
-    // Com uma coleção aberta, a outra foto só está de passagem.
-    if (e.pointerType !== "mouse" || abertaAtual.current) return;
-    clearTimeout(relogio.current);
-    const voltando = fechadaEm.current + VOLTA - performance.now();
-    relogio.current = setTimeout(() => mudar(slug), Math.max(ABRIR, voltando));
-  }
-
-  function aoSair() {
-    clearTimeout(relogio.current);
-    relogio.current = setTimeout(() => mudar(null), FECHAR);
-  }
-
-  function aoFocar(slug: SlugColecao, e: React.FocusEvent) {
-    if (e.target.matches(":focus-visible")) mudar(slug);
-  }
+  const irAte = useRef<((momento: Momento) => void) | null>(null);
+  const [semAnimacao, setSemAnimacao] = useState(false);
 
   useEffect(() => {
-    if (!window.matchMedia(SEM_MOUSE).matches) return;
     let ativo = true;
     let desfazer = () => {};
 
@@ -73,10 +43,107 @@ export default function Colecoes() {
         if (!ativo || !raiz) return;
         gsap.registerPlugin(ScrollTrigger);
         const mm = gsap.matchMedia();
+        const itensDe = (slug: SlugColecao) =>
+          gsap.utils.toArray<HTMLElement>(
+            `[data-previas="${slug}"] [data-item]`,
+            raiz
+          );
 
-        // O quadrado de cor avança da esquerda e depois recua, abrindo a foto.
-        mm.add(SEM_MOUSE, () => {
-          gsap.utils.toArray<HTMLElement>("[data-item]", raiz).forEach((item) => {
+        // O quadrado de cor avança e depois recua para o mesmo lado, abrindo
+        // a foto.
+        const revelar = (
+          tl: gsap.core.Timeline,
+          item: HTMLElement,
+          inicio: number,
+          paraEsquerda = false
+        ) => {
+          tl.fromTo(
+            item,
+            {
+              clipPath: paraEsquerda
+                ? "inset(0% 0% 0% 100%)"
+                : "inset(0% 100% 0% 0%)",
+            },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6 },
+            inicio
+          );
+          const cor = item.querySelector("[data-cor]");
+          if (cor)
+            tl.fromTo(
+              cor,
+              {
+                scaleX: 1,
+                transformOrigin: paraEsquerda ? "right center" : "left center",
+              },
+              { scaleX: 0, duration: 0.6 },
+              inicio + 0.6
+            );
+        };
+
+        mm.add(PRESA, () => {
+          const feminina = raiz.querySelector<HTMLElement>(
+            '[data-colecao="feminina"]'
+          );
+          const masculina = raiz.querySelector<HTMLElement>(
+            '[data-colecao="masculina"]'
+          );
+          if (!feminina || !masculina) return;
+
+          const tl = gsap.timeline({
+            defaults: { ease: "power2.inOut" },
+            scrollTrigger: {
+              trigger: raiz,
+              start: "top 64px",
+              end: "bottom bottom",
+              scrub: 0.4,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          tl.to(
+            masculina,
+            { x: () => raiz.clientWidth - masculina.offsetLeft, duration: 1 },
+            0.4
+          );
+          itensDe("feminina").forEach((item, i) =>
+            revelar(tl, item, 1 + i * 0.45)
+          );
+          tl.addLabel("feminina", 3.8);
+          tl.to(masculina, { x: 0, duration: 1 }, 4.1);
+
+          tl.to(
+            feminina,
+            {
+              x: () => -(feminina.offsetLeft + feminina.offsetWidth),
+              duration: 1,
+            },
+            5.6
+          );
+          // Abre a partir da foto masculina: primeiro a coluna da direita.
+          const [a, b, c, d] = itensDe("masculina");
+          [b, a, d, c].forEach((item, i) =>
+            revelar(tl, item, 6.2 + i * 0.45, true)
+          );
+          // Folga no fim para ver as quatro antes de a cena soltar.
+          tl.to({}, { duration: 0.6 });
+
+          irAte.current = (momento) => {
+            const st = tl.scrollTrigger;
+            if (!st) return;
+            const parte = {
+              juntas: 0,
+              feminina: tl.labels.feminina / tl.duration(),
+              masculina: 1,
+            }[momento];
+            window.scrollTo({ top: st.start + (st.end - st.start) * parte });
+          };
+          return () => {
+            irAte.current = null;
+          };
+        });
+
+        mm.add(SOLTA, () => {
+          [...itensDe("feminina"), ...itensDe("masculina")].forEach((item) => {
             const tl = gsap.timeline({
               defaults: { ease: "none" },
               scrollTrigger: {
@@ -86,20 +153,16 @@ export default function Colecoes() {
                 scrub: 0.4,
               },
             });
-            tl.fromTo(
-              item,
-              { clipPath: "inset(0% 100% 0% 0%)" },
-              { clipPath: "inset(0% 0% 0% 0%)" }
-            );
-            const cor = item.querySelector("[data-cor]");
-            if (cor) tl.fromTo(cor, { scaleX: 1 }, { scaleX: 0 });
+            revelar(tl, item, 0);
           });
         });
 
         desfazer = () => mm.revert();
       })
-      // Sem a animação, as prévias simplesmente já aparecem.
-      .catch(() => {});
+      // Sem a animação, a cena se desmonta e tudo aparece de uma vez.
+      .catch(() => {
+        if (ativo) setSemAnimacao(true);
+      });
 
     return () => {
       ativo = false;
@@ -107,7 +170,10 @@ export default function Colecoes() {
     };
   }, []);
 
-  useEffect(() => () => clearTimeout(relogio.current), []);
+  /** Pelo teclado, leva a cena até o ponto em que o item focado aparece. */
+  const aoFocar = (momento: Momento) => (e: React.FocusEvent) => {
+    if (e.target.matches(":focus-visible")) irAte.current?.(momento);
+  };
 
   return (
     <section
@@ -115,26 +181,17 @@ export default function Colecoes() {
       aria-label="Coleções"
       className="scroll-mt-16 bg-[#f3f2ef] text-[#1a1a1a]"
     >
-      <div ref={cena} data-cena className="cena">
-        <div
-          className="cena-grade"
-          data-aberta={aberta ?? undefined}
-          onPointerEnter={() => {
-            if (abertaAtual.current) clearTimeout(relogio.current);
-          }}
-          onPointerLeave={aoSair}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) mudar(null);
-          }}
-        >
-          {colecoes.map((colecao) => (
-            <Metades
-              key={colecao.slug}
-              colecao={colecao}
-              aoEntrarNaFoto={aoEntrarNaFoto}
-              aoFocar={aoFocar}
-            />
-          ))}
+      <div
+        ref={cena}
+        data-cena
+        className={`cena ${semAnimacao ? "" : "cena-presa"}`}
+      >
+        <div className="cena-palco">
+          <div className="cena-grade">
+            {colecoes.map((colecao) => (
+              <Metades key={colecao.slug} colecao={colecao} aoFocar={aoFocar} />
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -143,22 +200,16 @@ export default function Colecoes() {
 
 function Metades({
   colecao,
-  aoEntrarNaFoto,
   aoFocar,
 }: {
   colecao: Colecao;
-  aoEntrarNaFoto: (slug: SlugColecao, e: React.PointerEvent) => void;
-  aoFocar: (slug: SlugColecao, e: React.FocusEvent) => void;
+  aoFocar: (momento: Momento) => (e: React.FocusEvent) => void;
 }) {
   const { slug, nome, capa } = colecao;
 
   return (
     <>
-      <div
-        data-colecao={slug}
-        onPointerEnter={(e) => aoEntrarNaFoto(slug, e)}
-        onFocus={(e) => aoFocar(slug, e)}
-      >
+      <div data-colecao={slug} onFocus={aoFocar("juntas")}>
         <h2 className="nome-peca pb-5 text-[min(12vw,4.5rem)] lg:pb-6 lg:text-[min(5vw,4.5rem)]">
           {nome}
         </h2>
@@ -188,19 +239,13 @@ function Metades({
         data-previas={slug}
         aria-label={`Peças da coleção ${nome}`}
         className="grid grid-cols-2 gap-3 lg:gap-4"
-        onFocus={(e) => aoFocar(slug, e)}
+        onFocus={aoFocar(slug)}
       >
-        {getVitrine(colecao).map(({ peca, comFoto }, i) => (
+        {getVitrine(colecao).map(({ peca, comFoto }) => (
           <li
             key={peca.slug}
             data-item
-            style={
-              {
-                ...cores(peca.cor, peca.corTexto),
-                // Abre primeiro quem está ao lado da foto da coleção.
-                "--ordem": slug === "feminina" ? i : i ^ 1,
-              } as CSSProperties
-            }
+            style={cores(peca.cor, peca.corTexto)}
             className="aspect-square overflow-hidden rounded"
           >
             <LinkCor

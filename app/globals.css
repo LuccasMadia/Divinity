@@ -64,61 +64,30 @@ body {
     grid-area: 2 / 1;
   }
 }
-/* Com mouse: as fotos ficam lado a lado e cobrem as prévias da outra coleção.
-   Passar em uma (data-aberta) tira a outra da tela e abre as prévias. */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cena {
-    overflow-x: hidden;
-    overflow-x: clip;
+/* A cena fica presa enquanto a rolagem a conduz: as fotos cobrem as prévias
+   da outra coleção até saírem. A mesma condição está em Colecoes.tsx. */
+@media (min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .cena-presa {
+    height: calc(100svh + 320vh);
   }
-  .cena-grade {
-    width: fit-content;
-    margin: 0 auto;
+  .cena-presa .cena-palco {
+    position: sticky;
+    top: 4rem;
+    height: calc(100svh - 4rem);
+    overflow: hidden;
+    display: grid;
+    align-items: center;
   }
-  .cena-grade > [data-colecao="feminina"],
-  .cena-grade > [data-previas="masculina"] {
+  .cena-presa .cena-grade > [data-colecao="feminina"],
+  .cena-presa .cena-grade > [data-previas="masculina"] {
     grid-area: 1 / 1;
   }
-  .cena-grade > [data-colecao="masculina"],
-  .cena-grade > [data-previas="feminina"] {
+  .cena-presa .cena-grade > [data-colecao="masculina"],
+  .cena-presa .cena-grade > [data-previas="feminina"] {
     grid-area: 1 / 2;
   }
-  .cena-grade > [data-colecao] {
+  .cena-presa .cena-grade > [data-colecao] {
     z-index: 1;
-    transition: transform 700ms cubic-bezier(0.7, 0, 0.2, 1);
-  }
-  .cena-grade[data-aberta="feminina"] > [data-colecao="masculina"] {
-    transform: translateX(50vw);
-  }
-  .cena-grade[data-aberta="masculina"] > [data-colecao="feminina"] {
-    transform: translateX(-50vw);
-  }
-  /* Fechadas, as prévias só somem depois que a foto voltou a cobri-las. */
-  .cena-grade [data-item] {
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path 0s 700ms;
-  }
-  .cena-grade [data-previas="masculina"] [data-item] {
-    clip-path: inset(0 0 0 100%);
-  }
-  .cena-grade [data-cor] {
-    transform: scaleX(1);
-    transition: transform 0s 700ms;
-  }
-  .cena-grade [data-previas="masculina"] [data-cor] {
-    transform-origin: right;
-  }
-  .cena-grade[data-aberta="feminina"] [data-previas="feminina"] [data-item],
-  .cena-grade[data-aberta="masculina"] [data-previas="masculina"] [data-item] {
-    clip-path: inset(0 0 0 0);
-    transition: clip-path 400ms cubic-bezier(0.7, 0, 0.2, 1)
-      calc(300ms + var(--ordem) * 110ms);
-  }
-  .cena-grade[data-aberta="feminina"] [data-previas="feminina"] [data-cor],
-  .cena-grade[data-aberta="masculina"] [data-previas="masculina"] [data-cor] {
-    transform: scaleX(0);
-    transition: transform 400ms cubic-bezier(0.7, 0, 0.2, 1)
-      calc(700ms + var(--ordem) * 110ms);
   }
 }
 
